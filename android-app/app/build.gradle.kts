@@ -113,6 +113,21 @@ android {
         buildConfig = true
     }
 
+    lint {
+        // Anki-Android:api-v1.1.0 accidentally bundles AnkiDroid's internal lint.jar rules
+        // (e.g. requiring AnkiDroid Collection.getTime() instead of System.currentTimeMillis()).
+        disable += setOf(
+            "DirectCalendarInstanceUsage",
+            "DirectDateInstantiation",
+            "DirectGregorianInstantiation",
+            "DirectSystemCurrentTimeMillisUsage",
+            "DirectSystemTimeInstantiation",
+            "DuplicateCrowdInStrings",
+            "DuplicateTextInPreferencesXml",
+            "InconsistentAnnotationUsage",
+        )
+    }
+
     packaging {
         resources {
             excludes += setOf(
