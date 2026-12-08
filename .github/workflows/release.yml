@@ -1,0 +1,234 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build & Draft Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate version tag & NickelMenu line endings
+        id: meta
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+
+          if [[ ! "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag '$TAG' is not valid SemVer (expected vX.Y.Z or vX.Y.Z-prerelease)."
+            exit 1
+          fi
+
+          MINOR=$((10#${BASH_REMATCH[2]}))
+          PATCH=$((10#${BASH_REMATCH[3]}))
+          PRERELEASE="${BASH_REMATCH[4]}"
+
+          if (( MINOR > 99 || PATCH > 99 )); then
+            echo "::error::Minor ($MINOR) and patch ($PATCH) must be 0..99 to derive Android versionCode."
+            exit 1
+          fi
+
+          if [ -f VERSION ]; then
+            FILE_VERSION="$(tr -d ' \t\r\n' < VERSION)"
+            FILE_VERSION="${FILE_VERSION#v}"
+            if [ "$FILE_VERSION" != "$VERSION" ]; then
+              echo "::warning::Root VERSION file is '$FILE_VERSION', but tag is '$TAG'. Using tag version '$VERSION'."
+            fi
+          fi
+
+          if grep -q $'\r' kobo-nickel/nickelmenu/anki_sync; then
+            echo "::error::kobo-nickel/nickelmenu/anki_sync contains CRLF line endings. Convert to Unix LF before releasing."
+            exit 1
+          fi
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ -n "$PRERELEASE" ]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: kobo-nickel/go.mod
+          cache-dependency-path: kobo-nickel/go.sum
+
+      - name: Test & cross-compile Kobo sender (ARMv7 Linux)
+        working-directory: kobo-nickel
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          go vet ./...
+          go test -v ./...
+
+          mkdir -p ../release-assets
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 \
+            go build -trimpath -ldflags="-s -w -X main.version=${VERSION}" \
+            -o ../release-assets/kobo-sync ./cmd/kobo-sync
+
+          cp nickelmenu/anki_sync ../release-assets/anki_sync
+
+          FILE_INFO="$(file ../release-assets/kobo-sync)"
+          echo "$FILE_INFO"
+          if [[ "$FILE_INFO" != *"ELF 32-bit LSB executable, ARM"* ]]; then
+            echo "::error::kobo-sync binary is not a 32-bit ARM ELF executable."
+            exit 1
+          fi
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK licenses
+        run: |
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKMANAGER" ]; then
+            { yes || true; } | "$SDKMANAGER" --licenses >/dev/null
+          fi
+
+      - name: Validate secrets & decode Android signing keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          DEFAULT_WORKER_URL: ${{ secrets.DEFAULT_WORKER_URL }}
+        run: |
+          MISSING=()
+          [ -z "$ANDROID_KEYSTORE_BASE64" ] && MISSING+=("ANDROID_KEYSTORE_BASE64")
+          [ -z "$ANDROID_KEYSTORE_PASSWORD" ] && MISSING+=("ANDROID_KEYSTORE_PASSWORD")
+          [ -z "$ANDROID_KEY_ALIAS" ] && MISSING+=("ANDROID_KEY_ALIAS")
+
+          if [ "${#MISSING[@]}" -gt 0 ]; then
+            echo "::error::Missing required GitHub Actions secrets: ${MISSING[*]}"
+            exit 1
+          fi
+
+          if [ -z "$DEFAULT_WORKER_URL" ]; then
+            echo "::warning::DEFAULT_WORKER_URL secret is not set — Simple (No Key) mode will ship with an empty default URL (BYOK-only)."
+          else
+            echo "DEFAULT_WORKER_URL secret is configured."
+          fi
+
+          KEYSTORE_FILE="${RUNNER_TEMP}/release.keystore"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$KEYSTORE_FILE"
+          chmod 600 "$KEYSTORE_FILE"
+
+      - name: Test & build signed Android release APK
+        working-directory: android-app
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          DEFAULT_WORKER_URL: ${{ secrets.DEFAULT_WORKER_URL }}
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest assembleRelease "-PversionName=${VERSION}"
+
+          APK_OUT="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK_OUT" ]; then
+            echo "::error::Signed release APK not found at $APK_OUT."
+            exit 1
+          fi
+
+          APKSIGNER="$(find "${ANDROID_HOME}/build-tools" -maxdepth 2 -name apksigner | sort -V | tail -n 1)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::apksigner not found under ${ANDROID_HOME}/build-tools."
+            exit 1
+          fi
+          "$APKSIGNER" verify --print-certs "$APK_OUT"
+
+          cp "$APK_OUT" "../release-assets/kobo-anki-sync-v${VERSION}.apk"
+
+      - name: Remove temporary signing keystore
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/release.keystore"
+
+      - name: Generate release notes & SHA-256 checksums
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          APK_NAME="kobo-anki-sync-v${VERSION}.apk"
+          CHECKSUMS="$(cd release-assets && sha256sum kobo-sync anki_sync "$APK_NAME")"
+
+          cat > "${RUNNER_TEMP}/release-notes.md" <<EOF
+          ## Highlight to Anki ${TAG}
+
+          ### Included Files (3)
+          1. **\`kobo-sync\`** — Kobo ARMv7 Linux binary → copy to \`<KOBO_DRIVE>/.adds/anki-sync/kobo-sync\`
+          2. **\`anki_sync\`** — NickelMenu config (Unix \`LF\`, no file extension) → copy to \`<KOBO_DRIVE>/.adds/nm/anki_sync\`
+          3. **\`${APK_NAME}\`** — Signed Android Companion App → sideload on your Android phone (requires AnkiDroid)
+
+          > Note: When upgrading from an earlier **debug** APK, uninstall the debug app once before installing the signed release APK. Future signed releases update in place without losing settings or history.
+
+          ### SHA-256 Checksums
+          \`\`\`text
+          ${CHECKSUMS}
+          \`\`\`
+          EOF
+
+      - name: Create or update draft GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          IS_PRERELEASE: ${{ steps.meta.outputs.prerelease }}
+        run: |
+          ASSET_DIR="release-assets"
+          APK_NAME="kobo-anki-sync-v${VERSION}.apk"
+
+          FILE_COUNT="$(find "$ASSET_DIR" -maxdepth 1 -type f | wc -l)"
+          if [ "$FILE_COUNT" -ne 3 ]; then
+            echo "::error::Expected exactly 3 release assets, found $FILE_COUNT."
+            ls -la "$ASSET_DIR"
+            exit 1
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            IS_DRAFT="$(gh release view "$TAG" --json isDraft --jq '.isDraft')"
+            if [ "$IS_DRAFT" != "true" ]; then
+              echo "::error::Release $TAG is already published. Push a new version tag instead."
+              exit 1
+            fi
+            gh release edit "$TAG" --notes-file "${RUNNER_TEMP}/release-notes.md"
+            gh release upload "$TAG" --clobber \
+              "${ASSET_DIR}/kobo-sync" \
+              "${ASSET_DIR}/anki_sync" \
+              "${ASSET_DIR}/${APK_NAME}"
+          else
+            ARGS=(
+              "$TAG"
+              --draft
+              --verify-tag
+              --title "Highlight to Anki ${TAG}"
+              --notes-file "${RUNNER_TEMP}/release-notes.md"
+            )
+            if [ "$IS_PRERELEASE" = "true" ]; then
+              ARGS+=(--prerelease)
+            fi
+            gh release create "${ARGS[@]}" \
+              "${ASSET_DIR}/kobo-sync" \
+              "${ASSET_DIR}/anki_sync" \
+              "${ASSET_DIR}/${APK_NAME}"
+          fi

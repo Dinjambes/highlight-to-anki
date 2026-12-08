@@ -1,0 +1,4 @@
+# Ensure Kobo NickelMenu configs, Gradle wrapper, and shell scripts keep Unix (LF) line endings on Windows.
+kobo-nickel/nickelmenu/* text eol=lf
+android-app/gradlew text eol=lf
+*.sh text eol=lf

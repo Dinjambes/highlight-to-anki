@@ -1,0 +1,48 @@
+# Compiled binaries & build artifacts
+bin/
+dist/
+*.exe
+/kobo-sync
+/mock-server
+/kobo-nickel/kobo-sync
+/kobo-nickel/mock-server
+/kobo-nickel/sample-db
+
+# Local test databases & state files
+*.sqlite
+*.db
+*.sqlite-wal
+*.sqlite-shm
+state.json
+*-state.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Android / Gradle build outputs
+android-app/.gradle/
+android-app/.kotlin/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+android-app/*.iml
+android-app/captures/
+android-app/.cxx/
+*.apk
+*.aab
+
+# Android signing keystores & release staging (NEVER commit keystores!)
+*.jks
+*.keystore
+release-assets/
+
+# Private Cloudflare Worker proxy (optional shared demo server)
+cloudflare-worker/
+
+# Local development tools
+kobo-nickel/cmd/mock-server/
+
+

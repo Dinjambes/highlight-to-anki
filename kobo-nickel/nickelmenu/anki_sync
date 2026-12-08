@@ -1,0 +1,13 @@
+# NickelMenu configuration for Kobo-to-Anki Wireless Sync
+# Copy this file to: /mnt/onboard/.adds/nm/anki_sync
+# Copy the ARM binary to: /mnt/onboard/.adds/anki-sync/kobo-sync
+#
+# Note: NickelMenu's cmd_output timeout must be strictly less than 10000 ms.
+
+# Home screen: sync or reset across all books
+menu_item :main   :Sync All Highlights to Anki  :cmd_output :9000 :/mnt/onboard/.adds/anki-sync/kobo-sync
+menu_item :main   :Reset All Anki Sync State    :cmd_output :5000 :/mnt/onboard/.adds/anki-sync/kobo-sync -reset
+
+# Inside a book (... menu): sync or reset only this book
+menu_item :reader :Sync Book Highlights to Anki :cmd_output :9000 :/mnt/onboard/.adds/anki-sync/kobo-sync -current-book
+menu_item :reader :Reset Book Anki Sync State   :cmd_output :5000 :/mnt/onboard/.adds/anki-sync/kobo-sync -current-book -reset
