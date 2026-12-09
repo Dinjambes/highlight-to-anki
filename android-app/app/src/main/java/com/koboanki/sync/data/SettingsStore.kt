@@ -16,7 +16,6 @@ data class AnkiSyncSettings(
     val highlightLanguage: String = AnkiFieldSource.DEFAULT_HIGHLIGHT_LANGUAGE,
     val targetLanguage: String = AnkiFieldSource.DEFAULT_TARGET_LANGUAGE,
     val translationMode: TranslationMode = TranslationMode.SIMPLE_WORKER,
-    val workerUrl: String = GeminiModelCatalog.DEFAULT_WORKER_URL,
     val geminiModel: String = GeminiModelCatalog.DEFAULT_MODEL_ID,
     val normalizeToBaseForm: Boolean = true,
     /** Empty string means use [com.koboanki.sync.llm.TranslationPrompt.DEFAULT_PROMPT_TEMPLATE]. */
@@ -36,8 +35,8 @@ data class AnkiSyncSettings(
 }
 
 /**
- * Stores non-sensitive user preferences (languages, translation mode, Worker
- * URL, Gemini model choice, and AnkiDroid deck/Note Type mappings).
+ * Stores non-sensitive user preferences (languages, translation mode,
+ * Gemini model choice, and AnkiDroid deck/Note Type mappings).
  *
  * The Gemini API key is stored separately inside [com.koboanki.sync.llm.SecureKeyStore]
  * encrypted with Android Keystore.

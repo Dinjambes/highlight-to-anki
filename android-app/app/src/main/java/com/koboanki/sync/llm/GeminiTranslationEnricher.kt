@@ -64,17 +64,17 @@ class GeminiTranslationEnricher(
         settings: AnkiSyncSettings,
         chunk: List<HighlightItem>,
     ): List<EnrichedHighlight> {
-        val baseUrl = settings.workerUrl.trim().trimEnd('/')
+        val baseUrl = GeminiModelCatalog.DEFAULT_WORKER_URL.trim().trimEnd('/')
         if (baseUrl.isEmpty()) {
             throw LlmEnrichmentException(
-                "Cloudflare Worker URL is empty — set it in Anki Setup or switch to Advanced mode.",
-                status = LlmServiceStatus.NotConfigured("Worker URL not set"),
+                "Built-in translation service is not configured in this build — switch to Advanced mode with your own Gemini API key.",
+                status = LlmServiceStatus.NotConfigured("Translation service not configured in this build"),
             )
         }
         if (!baseUrl.startsWith("https://") && !baseUrl.startsWith("http://")) {
             throw LlmEnrichmentException(
-                "Cloudflare Worker URL must start with https:// (check Anki Setup).",
-                status = LlmServiceStatus.NotConfigured("Invalid Worker URL"),
+                "Built-in translation service URL is invalid in this build — switch to Advanced mode with your own Gemini API key.",
+                status = LlmServiceStatus.NotConfigured("Invalid translation service URL"),
             )
         }
 
@@ -231,7 +231,7 @@ class GeminiTranslationEnricher(
         return when (status) {
             is LlmServiceStatus.Overloaded -> {
                 val hint = status.retryAfterSeconds?.let { " (~${LlmStatusParser.formatDuration(it)})" }.orEmpty()
-                "Worker overloaded$hint: ${status.message}"
+                "Translation service overloaded$hint: ${status.message}"
             }
 
             is LlmServiceStatus.RateLimited -> {

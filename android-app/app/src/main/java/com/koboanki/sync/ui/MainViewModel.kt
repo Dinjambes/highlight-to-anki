@@ -213,23 +213,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         app.settingsStore.update { it.copy(targetLanguage = language) }
     }
 
-    // --- Translation (LLM) configuration ---
+    // --- Translation configuration ---
 
     fun setTranslationMode(mode: TranslationMode) {
         app.settingsStore.update { it.copy(translationMode = mode) }
     }
 
-    fun setWorkerUrl(url: String) {
-        app.settingsStore.update { it.copy(workerUrl = url) }
-        if (_llmState.value.workerStatus != LlmServiceStatus.Idle) {
-            _llmState.value = _llmState.value.copy(workerStatus = LlmServiceStatus.Idle)
-        }
-    }
-
     fun checkWorkerStatus() {
         viewModelScope.launch {
             _llmState.value = _llmState.value.copy(workerStatus = LlmServiceStatus.Checking)
-            val url = settings.value.workerUrl
+            val url = GeminiModelCatalog.DEFAULT_WORKER_URL
             val deviceId = withContext(Dispatchers.IO) { app.secureKeyStore.getOrCreateDeviceId() }
             val status = app.gatewayClient.checkWorkerStatus(url, deviceId)
             _llmState.value = _llmState.value.copy(workerStatus = status)

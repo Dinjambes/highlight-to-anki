@@ -206,7 +206,6 @@ fun AppRoot(
                         onSetHighlightLanguage = viewModel::setHighlightLanguage,
                         onSetTargetLanguage = viewModel::setTargetLanguage,
                         onSetTranslationMode = viewModel::setTranslationMode,
-                        onSetWorkerUrl = viewModel::setWorkerUrl,
                         onCheckWorkerStatus = viewModel::checkWorkerStatus,
                         onSaveGeminiApiKey = viewModel::saveGeminiApiKey,
                         onClearGeminiApiKey = viewModel::clearGeminiApiKey,

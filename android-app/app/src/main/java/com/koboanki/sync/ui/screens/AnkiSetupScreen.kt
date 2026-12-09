@@ -105,7 +105,6 @@ fun AnkiSetupScreen(
     onSetHighlightLanguage: (String) -> Unit,
     onSetTargetLanguage: (String) -> Unit,
     onSetTranslationMode: (TranslationMode) -> Unit,
-    onSetWorkerUrl: (String) -> Unit,
     onCheckWorkerStatus: () -> Unit,
     onSaveGeminiApiKey: (String) -> Unit,
     onClearGeminiApiKey: () -> Unit,
@@ -224,12 +223,11 @@ fun AnkiSetupScreen(
             )
         }
 
-        // 3. Translation (LLM) Mode: Simple (Cloudflare Worker) vs Advanced (Gemini API Key)
+        // 3. Translation Mode: Simple (built-in limited service) vs Advanced (Gemini API Key)
         TranslationProviderCard(
             settings = settings,
             llmState = llmState,
             onSetTranslationMode = onSetTranslationMode,
-            onSetWorkerUrl = onSetWorkerUrl,
             onCheckWorkerStatus = onCheckWorkerStatus,
             onSaveGeminiApiKey = onSaveGeminiApiKey,
             onClearGeminiApiKey = onClearGeminiApiKey,
@@ -384,7 +382,6 @@ private fun TranslationProviderCard(
     settings: AnkiSyncSettings,
     llmState: LlmUiState,
     onSetTranslationMode: (TranslationMode) -> Unit,
-    onSetWorkerUrl: (String) -> Unit,
     onCheckWorkerStatus: () -> Unit,
     onSaveGeminiApiKey: (String) -> Unit,
     onClearGeminiApiKey: () -> Unit,
@@ -394,7 +391,7 @@ private fun TranslationProviderCard(
 ) {
     val uriHandler = LocalUriHandler.current
 
-    SectionCard(title = "Translation (LLM)") {
+    SectionCard(title = "Translation") {
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             SegmentedButton(
                 selected = settings.translationMode == TranslationMode.SIMPLE_WORKER,
@@ -415,21 +412,10 @@ private fun TranslationProviderCard(
         when (settings.translationMode) {
             TranslationMode.SIMPLE_WORKER -> {
                 Text(
-                    text = "Uses your shared Cloudflare Worker proxy with per-device rate limits — no API key required.",
+                    text = "Uses a built-in hosted translation service — no API key needed. Usage is strictly limited per device and shared across all users (best for trying out the app); switch to Advanced (Key) mode with your own Gemini API key for higher limits.",
                     style = MaterialTheme.typography.bodySmall,
                     color = InkMuted,
                 )
-                Spacer(modifier = Modifier.height(10.dp))
-
-                OutlinedTextField(
-                    value = settings.workerUrl,
-                    onValueChange = onSetWorkerUrl,
-                    label = { Text("Cloudflare Worker URL") },
-                    placeholder = { Text("https://kobo-anki-sync-worker.<name>.workers.dev") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
                 Spacer(modifier = Modifier.height(10.dp))
 
                 OutlinedButton(
@@ -443,11 +429,11 @@ private fun TranslationProviderCard(
                             strokeWidth = 2.dp,
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Checking Worker...")
+                        Text("Checking Service...")
                     } else {
                         Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Check Worker Status")
+                        Text("Check Service Status")
                     }
                 }
 
@@ -654,7 +640,7 @@ private fun WorkerStatusBanner(
             StatusBox(
                 color = SyncedGreen,
                 icon = Icons.Rounded.CheckCircle,
-                title = "Worker online",
+                title = "Service online",
                 body = quotaSummary,
             )
         }
@@ -666,7 +652,7 @@ private fun WorkerStatusBanner(
             StatusBox(
                 color = WarningAmber,
                 icon = Icons.Rounded.WarningAmber,
-                title = "Worker overloaded$retryNote",
+                title = "Service overloaded$retryNote",
                 body = status.message,
                 actionLabel = "Use your own Gemini API key",
                 onAction = onSwitchToAdvanced,
@@ -691,8 +677,10 @@ private fun WorkerStatusBanner(
             StatusBox(
                 color = UnsyncedRed,
                 icon = Icons.Rounded.ErrorOutline,
-                title = "Worker not configured",
+                title = "Service unavailable",
                 body = status.message,
+                actionLabel = "Use your own Gemini API key",
+                onAction = onSwitchToAdvanced,
             )
         }
 
@@ -933,7 +921,7 @@ private fun AdvancedPromptSection(
                                 }
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "The shared Worker uses a fixed flashcard prompt to prevent abuse. Switch to Advanced mode with your own Gemini API key to edit the prompt.",
+                                    text = "The built-in translation service uses a fixed flashcard prompt to prevent abuse. Switch to Advanced mode with your own Gemini API key to edit the prompt.",
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                                 TextButton(onClick = onSwitchToByokMode) {

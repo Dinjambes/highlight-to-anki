@@ -112,7 +112,7 @@ object LlmStatusParser {
 
             statusCode == 503 || errorCode == "overloaded" -> LlmServiceStatus.Overloaded(
                 message = serverMsg.ifBlank {
-                    "The shared translation worker is currently overloaded. Please try again later or switch to Advanced mode with your own Gemini API key."
+                    "The built-in translation service is currently overloaded. Please try again later or switch to Advanced mode with your own Gemini API key."
                 },
                 retryAfterSeconds = retryAfter,
             )

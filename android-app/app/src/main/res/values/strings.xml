@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Kobo Anki Sync</string>
+    <string name="app_name">AnkiSync</string>
     <string name="notification_channel_name">Kobo Sync Receiver</string>
     <string name="notification_channel_description">Keeps the local server active while waiting for highlights from your Kobo e-reader.</string>
 </resources>

@@ -33,7 +33,7 @@ Send your highlighted words and phrases wirelessly from a **Rakuten Kobo** e-rea
    - Set your **Highlight language** (the language you read in) and **Target language** (your native language).
    - Pick an existing **Deck** (or tap **Create New Deck**).
    - Pick a **Note Type** (or tap **Install Default "Kobo Highlight" Note Type**) and map each field.
-   - Under **Translation (LLM)**, stay on **Simple (No Key)** to start right away (limited, use this to test the app), or switch to **Advanced (Key)** to enter your own Google Gemini API key.
+   - Under **Translation**, stay on **Simple (No Key)** to start right away (limited, use this to test the app), or switch to **Advanced (Key)** to enter your own Google Gemini API key.
    - *(Optional)* Tap **Send Mock Highlight Batch** to verify AnkiDroid card creation without needing your Kobo.
 
 ### 3. Sync your highlights

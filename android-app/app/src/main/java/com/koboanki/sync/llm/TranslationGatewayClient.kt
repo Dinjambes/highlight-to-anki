@@ -43,12 +43,12 @@ class TranslationGatewayClient {
         val cleaned = workerBaseUrl.trim().trimEnd('/')
         if (cleaned.isEmpty()) {
             return@withContext LlmServiceStatus.NotConfigured(
-                "Enter your Cloudflare Worker URL first (e.g. https://kobo-anki-sync-worker.<name>.workers.dev).",
+                "Built-in translation service is not configured in this build. Switch to Advanced mode with your own Gemini API key.",
             )
         }
         if (!cleaned.startsWith("https://") && !cleaned.startsWith("http://")) {
             return@withContext LlmServiceStatus.NotConfigured(
-                "Worker URL must start with https:// (or http:// for local wrangler dev).",
+                "Built-in translation service URL is invalid in this build. Switch to Advanced mode with your own Gemini API key.",
             )
         }
 
@@ -70,7 +70,7 @@ class TranslationGatewayClient {
                 conn.disconnect()
             }
         } catch (e: Exception) {
-            LlmServiceStatus.Error("Could not reach Worker: ${e.message ?: "network error"}")
+            LlmServiceStatus.Error("Could not reach translation service: ${e.message ?: "network error"}")
         }
     }
 
