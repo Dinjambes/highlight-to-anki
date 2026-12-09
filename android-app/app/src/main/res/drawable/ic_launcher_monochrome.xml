@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outlined e-reader page silhouette (cleanly readable in Android 13+ monochrome tinting) -->
+    <path
+        android:pathData="M 36.80,32.50 L 56.40,32.50 M 70.70,46.80 L 70.70,76.20 Q 70.70,80.00 66.90,80.00 L 36.80,80.00 Q 33.00,80.00 33.00,76.20 L 33.00,36.30 Q 33.00,32.50 36.80,32.50"
+        android:strokeColor="#000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.8" />
+
+    <!-- Text bars -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M 40.80,45.50 L 51.30,45.50 Q 52.80,45.50 52.80,47.00 L 52.80,47.00 Q 52.80,48.50 51.30,48.50 L 40.80,48.50 Q 39.30,48.50 39.30,47.00 L 39.30,47.00 Q 39.30,45.50 40.80,45.50 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M 40.80,59.80 L 62.70,59.80 Q 64.20,59.80 64.20,61.30 L 64.20,61.30 Q 64.20,62.80 62.70,62.80 L 40.80,62.80 Q 39.30,62.80 39.30,61.30 L 39.30,61.30 Q 39.30,59.80 40.80,59.80 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M 40.80,67.00 L 56.30,67.00 Q 57.80,67.00 57.80,68.50 L 57.80,68.50 Q 57.80,70.00 56.30,70.00 L 40.80,70.00 Q 39.30,70.00 39.30,68.50 L 39.30,68.50 Q 39.30,67.00 40.80,67.00 Z" />
+
+    <!-- Curved highlight sweep -->
+    <path
+        android:pathData="M 40.85,54.10 L 54.00,54.10 C 61.20,54.10 65.80,50.80 65.90,45.50"
+        android:strokeColor="#000000"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.1" />
+
+    <!-- Solid star tile with negative-space five-point star cutout -->
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="M 59.90,27.80 L 71.90,27.80 Q 75.40,27.80 75.40,31.30 L 75.40,43.30 Q 75.40,46.80 71.90,46.80 L 59.90,46.80 Q 56.40,46.80 56.40,43.30 L 56.40,31.30 Q 56.40,27.80 59.90,27.80 Z M 65.50,32.34 Q 65.90,31.50 66.30,32.34 L 67.34,34.51 Q 67.58,34.99 68.11,35.07 L 70.49,35.38 Q 71.42,35.51 70.74,36.15 L 69.00,37.81 Q 68.61,38.18 68.71,38.71 L 69.14,41.08 Q 69.31,41.99 68.49,41.55 L 66.38,40.41 Q 65.90,40.15 65.42,40.41 L 63.31,41.55 Q 62.49,41.99 62.66,41.08 L 63.09,38.71 Q 63.19,38.18 62.80,37.81 L 61.06,36.15 Q 60.38,35.51 61.31,35.38 L 63.69,35.07 Q 64.22,34.99 64.46,34.51 Z" />
+</vector>

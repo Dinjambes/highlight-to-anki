@@ -1,6 +1,35 @@
-# Highlight to Anki
+<div align="center">
 
-Send your highlighted words and phrases wirelessly from a **Rakuten Kobo** e-reader to **AnkiDroid** on your Android phone—automatically enriched with contextual translations, definitions, and example sentences via an LLM, then synced to AnkiWeb.
+<p>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--v3-65a30d" alt="License: GPL-v3" /></a>
+  <a href="Architecture.md"><img src="https://img.shields.io/badge/docs-Architecture-1e3a5f" alt="Architecture Docs" /></a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg" />
+  <img src="assets/banner-light.svg" alt="Highlight to Anki" width="520" />
+</picture>
+
+<h3>Wireless Kobo Highlights to AnkiDroid Flashcards</h3>
+
+<p>
+  Send your highlighted words and phrases wirelessly from a <strong>Rakuten Kobo</strong> e-reader to <strong>AnkiDroid</strong>.<br/>
+  Automatically enriched with contextual translations, definitions, and example sentences via an LLM, then synced to AnkiWeb.
+</p>
+
+<p>
+  <a href="https://github.com/Dinjambes/highlight-to-anki/releases/latest"><img src="https://img.shields.io/github/v/release/Dinjambes/highlight-to-anki?label=release&color=7c3aed" alt="Latest Release" /></a>
+  <a href="https://github.com/Dinjambes/highlight-to-anki/releases"><img src="https://img.shields.io/github/downloads/Dinjambes/highlight-to-anki/total?label=downloads&color=0284c7" alt="Total Downloads" /></a>
+  <a href="#1-install-on-your-kobo"><img src="https://img.shields.io/badge/kobo-firmware%204.x-d97706" alt="Kobo firmware 4.x" /></a>
+  <a href="#2-install--configure-on-your-android-phone"><img src="https://img.shields.io/badge/android-8.0%2B-3ddc84?logo=android&logoColor=white" alt="Android 8.0+" /></a>
+  <a href="https://github.com/ankidroid/Anki-Android"><img src="https://img.shields.io/badge/anki-AnkiDroid-0284c7?logo=anki&logoColor=white" alt="AnkiDroid" /></a>
+  <a href="https://github.com/Dinjambes/highlight-to-anki/stargazers"><img src="https://img.shields.io/github/stars/Dinjambes/highlight-to-anki?label=stars&color=eab308" alt="GitHub Stars" /></a>
+</p>
+
+</div>
+
+---
 
 - **Wireless local sync:** Transfers highlights directly from your Kobo to your phone over home Wi-Fi or your phone's hotspot.
 - **Context-aware flashcards:** Extracts ±5 words of surrounding EPUB context so translations match how the word was used in your book.

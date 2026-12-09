@@ -226,7 +226,10 @@ Configure these under **Repository Settings → Secrets and variables → Action
 
 ## Future Improvements (Ideas)
 
-- **Higher-Throughput No-Key Rate Limiting:** Cloudflare KV's free tier is bottlenecked at **1,000 writes/day** (currently ~330 `POST /translate` batches/day across 3 counter writes per request). Replace KV with a higher-throughput backend (e.g. Cloudflare's native Workers Rate Limiting binding, Cloudflare D1, Durable Objects, or Upstash Redis) — or combine per-device minute/day counters into a single entry — before scaling Simple mode to many users.
 - **Other LLM Providers & Local Models:** Add support for OpenAI-compatible APIs (OpenAI, Groq, OpenRouter, Mistral, local Ollama over Wi-Fi), Anthropic Claude, and offline on-device models (ML Kit GenAI / Gemini Nano on supported flagships or downloadable LiteRT/MediaPipe small LLMs).
 - **Multiple Setup Profiles:** Save and switch between named presets (e.g. *Spanish → French*, *German → English*), each with its own highlight language, target language, Anki deck, Note Type, and field mapping.
 - **Multiple Target Languages & Cross-Language Matching:** Support more than one target language per card and allow asking the LLM for the closest match / cognate / equivalent idiom in another language you already know.
+- **Duplicate Version:** Use findDuplicateNotes(modelId, keys) from AnkiDroid API to check if a word is already in the deck before you even spend LLM tokens translating it.
+- **Audio & Media:** Add audio and media support
+- **Card Preview:** previewNewNote(modelId, fields) renders the HTML of a card so the user can review and edit the LLM's output in your app before saving.
+- **InApp Reader/Link to popular eReader app:** Have an in-app reader or potential to link to other popular e-reader app so the highlights do not need to come from an eBook

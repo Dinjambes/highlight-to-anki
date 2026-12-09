@@ -351,15 +351,35 @@ fun AnkiSetupScreen(
             onSwitchToByokMode = { onSetTranslationMode(TranslationMode.ADVANCED_GEMINI_KEY) },
         )
 
-        Text(
-            text = "Kobo Anki Sync v${BuildConfig.VERSION_NAME}",
-            style = MaterialTheme.typography.labelSmall,
-            color = InkMuted,
-            textAlign = TextAlign.Center,
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 4.dp),
-        )
+        ) {
+            Text(
+                text = "Kobo Anki Sync v${BuildConfig.VERSION_NAME}",
+                style = MaterialTheme.typography.labelSmall,
+                color = InkMuted,
+                textAlign = TextAlign.Center,
+            )
+            if (BuildConfig.DEBUG) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = UnsyncedRed.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, UnsyncedRed),
+                ) {
+                    Text(
+                        text = "DEV VERSION",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = UnsyncedRed,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    )
+                }
+            }
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
     }
