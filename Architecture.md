@@ -233,3 +233,4 @@ Configure these under **Repository Settings → Secrets and variables → Action
 - **Audio & Media:** Add audio and media support
 - **Card Preview:** previewNewNote(modelId, fields) renders the HTML of a card so the user can review and edit the LLM's output in your app before saving.
 - **InApp Reader/Link to popular eReader app:** Have an in-app reader or potential to link to other popular e-reader app so the highlights do not need to come from an eBook
+- **Analysis of Deck:** Offer analysis service that looks through a deck for words that are not often use in every day conversation or duplicate or words with different meaning that are lacking context
